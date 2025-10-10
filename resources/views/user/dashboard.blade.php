@@ -102,4 +102,97 @@
             </div>
         </div>
     </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex flex-wrap align-items-center justify-content-between w-100">
+                <h5 class="mb-2 mb-md-0">My Income vs Expense</h5>
+                <div class="d-flex gap-2">
+                    <select id="periodSelect" class="form-select form-select-sm">
+                        <option value="1m">1 Month</option>
+                        <option value="3m">3 Months</option>
+                        <option value="6m">6 Months</option>
+                        <option value="1y" selected>1 Year</option>
+                        <option value="3y">3 Years</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <canvas id="transactionChart" style="height: 400px;"></canvas>
+        </div>
+    </div>
+@endsection
+
+@section('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let chartInstance;
+const ctx = document.getElementById('transactionChart');
+
+function renderChart(labels, income, expense) {
+    if (chartInstance) chartInstance.destroy();
+    chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Income',
+                data: income,
+                backgroundColor: 'rgba(40, 167, 69, 0.5)',
+                borderColor: 'rgba(40, 167, 69, 1)',
+                borderWidth: 1
+            }, {
+                label: 'Expense',
+                data: expense,
+                backgroundColor: 'rgba(220, 53, 69, 0.5)',
+                borderColor: 'rgba(220, 53, 69, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } },
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+}
+
+async function loadData() {
+    try {
+        const periodSelect = document.getElementById('periodSelect');
+        const params = new URLSearchParams({
+            period: periodSelect.value
+        });
+        const res = await fetch(`{{ route('user.analytics') }}?` + params.toString());
+        
+        if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        
+        const json = await res.json();
+        console.log('Analytics data:', json); // Debug log
+        
+        // Ensure we have data to display
+        if (json.labels && json.labels.length > 0) {
+            renderChart(json.labels, json.income, json.expense);
+        } else {
+            // Show empty chart with message
+            renderChart(['No Data'], [0], [0]);
+        }
+    } catch (error) {
+        console.error('Error loading chart data:', error);
+        // Show error state
+        renderChart(['Error'], [0], [0]);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Wait a bit for the canvas to be ready
+    setTimeout(() => {
+        loadData();
+        document.getElementById('periodSelect').addEventListener('change', loadData);
+    }, 100);
+});
+</script>
 @endsection

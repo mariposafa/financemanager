@@ -3,35 +3,57 @@
 @section('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+let chartInstance;
 const ctx = document.getElementById('transactionChart');
-const monthlyData = @json($monthlyData);
 
-const labels = monthlyData.map(d => 'Month ' + d.month);
-const incomeData = monthlyData.map(d => d.income);
-const expenseData = monthlyData.map(d => d.expense);
-
-new Chart(ctx, {
-    type: 'bar',
-    data: {
-        labels: labels,
-        datasets: [{
-            label: 'Income',
-            data: incomeData,
-            backgroundColor: 'rgba(40, 167, 69, 0.5)',
-        }, {
-            label: 'Expense',
-            data: expenseData,
-            backgroundColor: 'rgba(220, 53, 69, 0.5)',
-        }]
-    },
-    options: {
-        responsive: true,
-        scales: {
-            y: { beginAtZero: true }
+function renderChart(labels, income, expense) {
+    if (chartInstance) chartInstance.destroy();
+    chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Income',
+                data: income,
+                backgroundColor: 'rgba(40, 167, 69, 0.5)',
+                borderColor: 'rgba(40, 167, 69, 1)',
+                borderWidth: 1
+            }, {
+                label: 'Expense',
+                data: expense,
+                backgroundColor: 'rgba(220, 53, 69, 0.5)',
+                borderColor: 'rgba(220, 53, 69, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } },
+            plugins: { legend: { position: 'bottom' } }
         }
-    }
+    });
+}
+
+async function loadData() {
+    const userSelect = document.getElementById('userSelect');
+    const periodSelect = document.getElementById('periodSelect');
+    const params = new URLSearchParams({
+        user_id: userSelect.value,
+        period: periodSelect.value
+    });
+    const res = await fetch(`{{ route('admin.analytics') }}?` + params.toString());
+    const json = await res.json();
+    renderChart(json.labels, json.income, json.expense);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // initial load
+    loadData().catch(() => {});
+    document.getElementById('userSelect').addEventListener('change', loadData);
+    document.getElementById('periodSelect').addEventListener('change', loadData);
 });
 </script>
+@endsection
 
 @section('sidebar')
     <a href="{{ route('admin.dashboard') }}" class="active"><i class="bi bi-speedometer2"></i> Dashboard</a>
@@ -80,7 +102,24 @@ new Chart(ctx, {
 
     <div class="card">
         <div class="card-header">
-            <h5>Monthly Transaction Summary (Current Year)</h5>
+            <div class="d-flex flex-wrap align-items-center justify-content-between w-100">
+                <h5 class="mb-2 mb-md-0">Income vs Expense</h5>
+                <div class="d-flex gap-2">
+                    <select id="userSelect" class="form-select form-select-sm">
+                        <option value="all">All Users</option>
+@foreach($users as $u)
+                        <option value="{{ $u->id }}">{{ $u->name }} ({{ $u->email }})</option>
+@endforeach
+                    </select>
+                    <select id="periodSelect" class="form-select form-select-sm">
+                        <option value="1m">1 Month</option>
+                        <option value="3m">3 Months</option>
+                        <option value="6m">6 Months</option>
+                        <option value="1y" selected>1 Year</option>
+                        <option value="3y">3 Years</option>
+                    </select>
+                </div>
+            </div>
         </div>
         <div class="card-body">
             <canvas id="transactionChart"></canvas>

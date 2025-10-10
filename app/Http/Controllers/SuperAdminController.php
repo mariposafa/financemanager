@@ -7,6 +7,8 @@ use App\Models\RoleRequest;
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class SuperAdminController extends Controller
 {
@@ -18,7 +20,9 @@ class SuperAdminController extends Controller
             ->where('requested_role', 'admin')
             ->count();
 
-        return view('superadmin.dashboard', compact('adminCount', 'userCount', 'pendingRequests'));
+        $users = User::orderBy('created_at', 'desc')->get();
+
+        return view('superadmin.dashboard', compact('adminCount', 'userCount', 'pendingRequests', 'users'));
     }
 
     public function admins()
@@ -30,6 +34,40 @@ class SuperAdminController extends Controller
             ->get();
 
         return view('superadmin.admins', compact('admins', 'requests'));
+    }
+
+    public function promoteUser(Request $request)
+    {
+        $request->validate(['email' => 'required|email']);
+
+        $user = User::where('email', $request->email)->first();
+
+        if ($user) {
+            $user->update(['role' => 'user']);
+            ActivityLog::create([
+                'user_id' => Auth::id(),
+                'action' => 'Promoted to User',
+                'description' => "Promoted {$user->email} to user role",
+            ]);
+            return back()->with('success', 'User promoted successfully');
+        }
+
+        // Create a new user if not found
+        $generatedName = explode('@', $request->email)[0];
+        $user = User::create([
+            'name' => $generatedName,
+            'email' => $request->email,
+            'role' => 'user',
+            'password' => Hash::make(Str::random(32)),
+        ]);
+
+        ActivityLog::create([
+            'user_id' => Auth::id(),
+            'action' => 'Created and Promoted to User',
+            'description' => "Created user {$user->email} and set role to user",
+        ]);
+
+        return back()->with('success', 'User created and promoted successfully');
     }
 
     public function promoteAdmin(Request $request)
@@ -90,6 +128,14 @@ class SuperAdminController extends Controller
         
         if ($user) {
             $user->update(['role' => $request->requested_role]);
+        } else {
+            $generatedName = explode('@', $request->email)[0];
+            $user = User::create([
+                'name' => $generatedName,
+                'email' => $request->email,
+                'role' => $request->requested_role,
+                'password' => Hash::make(Str::random(32)),
+            ]);
         }
 
         $request->update(['status' => 'approved']);

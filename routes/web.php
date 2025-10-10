@@ -23,22 +23,26 @@ Route::post('/request-role', [AuthController::class, 'requestRole'])->name('requ
 Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('/dashboard', [SuperAdminController::class, 'dashboard'])->name('dashboard');
     Route::post('/promote-admin', [SuperAdminController::class, 'promoteAdmin'])->name('promote.admin');
+    Route::post('/promote-user', [SuperAdminController::class, 'promoteUser'])->name('promote.user');
     Route::post('/demote-admin/{user}', [SuperAdminController::class, 'demoteAdmin'])->name('demote.admin');
     Route::post('/role-request/{request}/approve', [SuperAdminController::class, 'approveRequest'])->name('approve.request');
     Route::post('/role-request/{request}/deny', [SuperAdminController::class, 'denyRequest'])->name('deny.request');
     Route::get('/admins', [SuperAdminController::class, 'admins'])->name('admins');
+    Route::delete('/admins/{user}', [SuperAdminController::class, 'deleteAdmin'])->name('delete.admin');
     Route::get('/activity-logs', [SuperAdminController::class, 'activityLogs'])->name('activity.logs');
 });
 
 // Admin routes
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::post('/promote-user', [AdminController::class, 'promoteUser'])->name('promote.user');
     Route::post('/role-request/{request}/approve', [AdminController::class, 'approveRequest'])->name('approve.request');
     Route::post('/role-request/{request}/deny', [AdminController::class, 'denyRequest'])->name('deny.request');
     Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::delete('/users/{user}', [AdminController::class, 'deleteUser'])->name('delete.user');
     Route::get('/transactions', [AdminController::class, 'transactions'])->name('transactions');
     Route::get('/activity-logs', [AdminController::class, 'activityLogs'])->name('activity.logs');
+    Route::get('/analytics', [AdminController::class, 'analytics'])->name('analytics');
 });
 
 // User routes
@@ -49,4 +53,5 @@ Route::middleware(['auth', 'role:user'])->prefix('user')->name('user.')->group(f
     Route::put('/transactions/{transaction}', [UserController::class, 'updateTransaction'])->name('transactions.update');
     Route::delete('/transactions/{transaction}', [UserController::class, 'deleteTransaction'])->name('transactions.delete');
     Route::get('/export', [UserController::class, 'exportTransactions'])->name('export');
+    Route::get('/analytics', [UserController::class, 'analytics'])->name('analytics');
 });

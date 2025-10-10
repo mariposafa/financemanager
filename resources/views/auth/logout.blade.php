@@ -11,12 +11,12 @@
     <div class="card shadow p-4 text-center" style="width: 22rem;">
         <h4 class="mb-4">Are you sure you want to log out?</h4>
 
-        <form method="POST" action="{{ url('/logout') }}">
+        <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="btn btn-danger w-100">Logout</button>
         </form>
 
-        <a href="{{ url()->previous() }}" class="btn btn-secondary w-100 mt-3">Cancel</a>
+        <a href="/" class="btn btn-secondary w-100 mt-3">Cancel</a>
     </div>
 
 </body>

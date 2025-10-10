@@ -7,6 +7,9 @@ use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Carbon\Carbon;
 
 class UserController extends Controller
 {
@@ -138,6 +141,67 @@ class UserController extends Controller
         return Response::make($csv, 200, [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => "attachment; filename={$filename}",
+        ]);
+    }
+
+    public function analytics(Request $request)
+    {
+        $validated = $request->validate([
+            'period' => 'required|in:1m,3m,6m,1y,3y',
+        ]);
+
+        $now = Carbon::now();
+        switch ($validated['period']) {
+            case '1m':
+                $start = $now->copy()->subMonthsNoOverflow(1)->startOfDay();
+                break;
+            case '3m':
+                $start = $now->copy()->subMonthsNoOverflow(3)->startOfDay();
+                break;
+            case '6m':
+                $start = $now->copy()->subMonthsNoOverflow(6)->startOfDay();
+                break;
+            case '1y':
+                $start = $now->copy()->subYear()->startOfDay();
+                break;
+            case '3y':
+                $start = $now->copy()->subYears(3)->startOfDay();
+                break;
+            default:
+                $start = $now->copy()->subYear()->startOfDay();
+        }
+
+        $data = Auth::user()->transactions()
+            ->whereBetween('date', [$start, $now])
+            ->select(
+                DB::raw('DATE_FORMAT(date, "%Y-%m") as bucket'),
+                DB::raw('SUM(CASE WHEN type = "income" THEN amount ELSE 0 END) as income'),
+                DB::raw('SUM(CASE WHEN type = "expense" THEN amount ELSE 0 END) as expense')
+            )
+            ->groupBy('bucket')
+            ->orderBy('bucket')
+            ->get();
+
+        $labels = $data->pluck('bucket');
+        $income = $data->pluck('income');
+        $expense = $data->pluck('expense');
+
+        // Debug logging
+        Log::info('Analytics request', [
+            'user_id' => Auth::id(),
+            'period' => $validated['period'],
+            'start' => $start,
+            'end' => $now,
+            'data_count' => $data->count(),
+            'labels' => $labels->toArray(),
+            'income' => $income->toArray(),
+            'expense' => $expense->toArray()
+        ]);
+
+        return response()->json([
+            'labels' => $labels,
+            'income' => $income,
+            'expense' => $expense,
         ]);
     }
 }

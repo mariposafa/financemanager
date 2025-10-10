@@ -28,16 +28,19 @@ class AuthController extends Controller
     public function handleGoogleCallback()
     {
         $googleUser = Socialite::driver('google')->user();
-        
+
         $user = User::where('email', $googleUser->getEmail())->first();
 
         if (!$user) {
-            $user = User::create([
-                'name' => $googleUser->getName(),
-                'email' => $googleUser->getEmail(),
-                'google_id' => $googleUser->getId(),
-                'role' => 'user',
-            ]);
+            // Redirect and instruct to request access
+            return redirect()->route('login')
+                ->with('error', 'Your email is not registered. Please request access from an admin.');
+        }
+
+        // Only allow if role is approved
+        if (!in_array($user->role, ['user', 'admin', 'superadmin'])) {
+            return redirect()->route('login')
+                ->with('error', 'Your account is pending approval. Please wait for admin approval.');
         }
 
         Auth::login($user);
@@ -62,10 +65,15 @@ class AuthController extends Controller
             'email' => 'required|email',
         ]);
 
+        $requestedById = Auth::id();
+        if ($requestedById && !User::where('id', $requestedById)->exists()) {
+            $requestedById = null;
+        }
+
         RoleRequest::create([
             'email' => $request->email,
             'requested_role' => $request->requested_role,
-            'requested_by' => Auth::id(),
+            'requested_by' => $requestedById,
         ]);
 
         return back()->with('success', 'Role request submitted successfully');
@@ -73,10 +81,12 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        Auth::user()->update(['is_online' => false]);
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        if (Auth::check()) {
+            Auth::user()->update(['is_online' => false]);
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
         return redirect('/login');
     }
 }

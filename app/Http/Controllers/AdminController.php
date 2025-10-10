@@ -9,12 +9,15 @@ use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
     public function dashboard()
     {
-        $userCount = User::where('role', 'user')->count();
+		$userCount = User::where('role', 'user')->count();
         $totalIncome = Transaction::where('type', 'income')->sum('amount');
         $totalExpense = Transaction::where('type', 'expense')->sum('amount');
         $transactionCount = Transaction::count();
@@ -28,8 +31,65 @@ class AdminController extends Controller
         ->groupBy('month')
         ->get();
 
-        return view('admin.dashboard', compact('userCount', 'totalIncome', 'totalExpense', 'transactionCount', 'monthlyData'));
+		$users = User::where('role', 'user')->orderBy('name')->get();
+
+		return view('admin.dashboard', compact('userCount', 'totalIncome', 'totalExpense', 'transactionCount', 'monthlyData', 'users'));
     }
+
+	public function analytics(Request $request)
+	{
+		$validated = $request->validate([
+			'period' => 'required|in:1m,3m,6m,1y,3y',
+			'user_id' => 'nullable',
+		]);
+
+		$now = Carbon::now();
+		switch ($validated['period']) {
+			case '1m':
+				$start = $now->copy()->subMonthsNoOverflow(1)->startOfDay();
+				break;
+			case '3m':
+				$start = $now->copy()->subMonthsNoOverflow(3)->startOfDay();
+				break;
+			case '6m':
+				$start = $now->copy()->subMonthsNoOverflow(6)->startOfDay();
+				break;
+			case '1y':
+				$start = $now->copy()->subYear()->startOfDay();
+				break;
+			case '3y':
+				$start = $now->copy()->subYears(3)->startOfDay();
+				break;
+			default:
+				$start = $now->copy()->subYear()->startOfDay();
+		}
+
+		$query = Transaction::query()->whereBetween('date', [$start, $now]);
+
+		if ($request->filled('user_id') && $request->user_id !== 'all') {
+			$query->where('user_id', $request->user_id);
+		}
+
+		$data = $query
+			->select(
+				DB::raw('DATE_FORMAT(date, "%Y-%m") as bucket'),
+				DB::raw('SUM(CASE WHEN type = "income" THEN amount ELSE 0 END) as income'),
+				DB::raw('SUM(CASE WHEN type = "expense" THEN amount ELSE 0 END) as expense')
+			)
+			->groupBy('bucket')
+			->orderBy('bucket')
+			->get();
+
+		$labels = $data->pluck('bucket');
+		$income = $data->pluck('income');
+		$expense = $data->pluck('expense');
+
+		return response()->json([
+			'labels' => $labels,
+			'income' => $income,
+			'expense' => $expense,
+		]);
+	}
 
     public function users()
     {
@@ -58,7 +118,22 @@ class AdminController extends Controller
             return back()->with('success', 'User promoted successfully');
         }
 
-        return back()->with('error', 'User not found');
+        // Create a new user if not found
+        $generatedName = explode('@', $request->email)[0];
+        $user = User::create([
+            'name' => $generatedName,
+            'email' => $request->email,
+            'role' => 'user',
+            'password' => Hash::make(Str::random(32)),
+        ]);
+
+        ActivityLog::create([
+            'user_id' => Auth::id(),
+            'action' => 'Created and Promoted to User',
+            'description' => "Created user {$user->email} and set role to user",
+        ]);
+
+        return back()->with('success', 'User created and promoted successfully');
     }
 
     public function approveRequest(RoleRequest $request)
@@ -67,6 +142,14 @@ class AdminController extends Controller
         
         if ($user) {
             $user->update(['role' => 'user']);
+        } else {
+            $generatedName = explode('@', $request->email)[0];
+            $user = User::create([
+                'name' => $generatedName,
+                'email' => $request->email,
+                'role' => 'user',
+                'password' => Hash::make(Str::random(32)),
+            ]);
         }
 
         $request->update(['status' => 'approved']);

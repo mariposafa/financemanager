@@ -116,7 +116,7 @@
             </button>
         </form>
 
-        <button type="button" onclick="window.history.back()" class="btn btn-cancel">
+        <button type="button" onclick="window.location.href='/'" class="btn btn-cancel">
             Cancel
         </button>
     </div>
