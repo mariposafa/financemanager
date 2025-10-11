@@ -127,13 +127,13 @@
                     @yield('sidebar')
                     <div class="px-3 mt-4">
                         <hr class="text-white opacity-25">
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
                             <button type="submit" class="btn btn-outline-light w-100 d-flex align-items-center justify-content-center gap-2">
                                 <i class="bi bi-box-arrow-right"></i> 
                                 <span>Logout</span>
-                            </button>
-                        </form>
+                        </button>
+                    </form>
                     </div>
                 </div>
             </nav>
@@ -145,23 +145,23 @@
                             <h1 class="h2 gradient-text fw-bold mb-1">@yield('header')</h1>
                             <p class="text-muted mb-0">Welcome back! Here's what's happening with your finances.</p>
                         </div>
-                    </div>
+                </div>
 
-                    @if(session('success'))
+                @if(session('success'))
                         <div class="alert alert-success glass-card border-0 mb-4">
                             <i class="bi bi-check-circle me-2"></i>
                             {{ session('success') }}
                         </div>
-                    @endif
+                @endif
 
-                    @if(session('error'))
+                @if(session('error'))
                         <div class="alert alert-danger glass-card border-0 mb-4">
                             <i class="bi bi-exclamation-triangle me-2"></i>
                             {{ session('error') }}
                         </div>
-                    @endif
+                @endif
 
-                    @yield('content')
+                @yield('content')
                 </div>
             </main>
         </div>

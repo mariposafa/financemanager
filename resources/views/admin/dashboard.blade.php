@@ -131,6 +131,30 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('periodSelect').addEventListener('change', loadData);
 });
 </script>
+
+<style>
+.glass-card h3 {
+    font-size: clamp(1.1rem, 5vw, 1.5rem);
+    word-break: break-word;
+    line-height: 1.2;
+}
+
+.glass-card .text-end {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.glass-card small {
+    display: block;
+    word-wrap: break-word;
+}
+
+@media (max-width: 768px) {
+    .glass-card h3 {
+        font-size: 1rem;
+    }
+}
+</style>
 @endsection
 
 @section('sidebar')
@@ -259,4 +283,3 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
     </div>
 @endsection
-
