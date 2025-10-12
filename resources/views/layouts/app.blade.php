@@ -7,6 +7,7 @@
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
     <style>
         body { 
             font-family: 'Inter', sans-serif; 
@@ -14,10 +15,15 @@
             min-height: 100vh;
         }
         .sidebar { 
-            min-height: 100vh; 
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 260px; /* Define a fixed width */
             background: linear-gradient(180deg, #1e40af 0%, #3b82f6 100%);
             box-shadow: 4px 0 20px rgba(30, 64, 175, 0.1);
-            backdrop-filter: blur(10px);
+            z-index: 1000;
+            overflow-y: auto; /* Allow sidebar to scroll if its content is long */
         }
         .sidebar a { 
             color: #e0f2fe; 
@@ -127,10 +133,10 @@
                     @yield('sidebar')
                     <div class="px-3 mt-4">
                         <hr class="text-white opacity-25">
-                    <form action="{{ route('logout') }}" method="POST">
+                    <form action="{{ route('logout.confirm') }}">
                         @csrf
                             <button type="submit" class="btn btn-outline-light w-100 d-flex align-items-center justify-content-center gap-2">
-                                <i class="bi bi-box-arrow-right"></i> 
+                                <i class="bi bi-box-arrow-right"></i>
                                 <span>Logout</span>
                         </button>
                     </form>

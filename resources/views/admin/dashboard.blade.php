@@ -337,9 +337,8 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         </div>
         <div class="p-4">
-            <div class="position-relative">
-                <canvas id="transactionChart" style="max-height: 400px;"></canvas>
+            <div class="position-relative" style="height: 300px;">
+                <canvas id="transactionChart"></canvas>
             </div>
         </div>
-    </div>
 @endsection

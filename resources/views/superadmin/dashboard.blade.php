@@ -105,12 +105,17 @@
                                 </span>
                             </td>
                             <td class="py-4 px-4">
-                                <div class="flex items-center">
-                                    <div class="w-2 h-2 rounded-full mr-2 {{ $user->is_online ? 'bg-green-500' : 'bg-red-500' }}"></div>
-                                    <span class="text-sm {{ $user->is_online ? 'text-green-600' : 'text-red-600' }}">
-                                        {{ $user->is_online ? 'Online' : 'Offline' }}
-                                    </span>
-                                </div>
+                                @if($user->is_online && $user->last_activity && \Carbon\Carbon::parse($user->last_activity)->gt(\Carbon\Carbon::now()->subHours(3)))
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full mr-2 bg-green-500"></div>
+                                        <span class="text-sm text-green-600">Online</span>
+                                    </div>
+                                @else
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full mr-2 bg-red-500"></div>
+                                        <span class="text-sm text-red-600">Offline</span>
+                                    </div>
+                                @endif
                             </td>
                             <td class="py-4 px-4 text-soft-gray-600 text-sm">{{ $user->last_activity ? $user->last_activity->diffForHumans() : 'Never' }}</td>
                             <td class="py-4 px-4 text-soft-gray-600 text-sm">{{ $user->created_at->format('M d, Y') }}</td>

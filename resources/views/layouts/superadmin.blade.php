@@ -102,7 +102,7 @@
                 </nav>
                 
                 <div class="mt-8 pt-6 border-t border-pastel-orange-300">
-                    <form action="{{ route('logout') }}" method="POST">
+                    <form action="{{ route('logout.confirm') }}">
                         @csrf
                         <button type="submit" class="w-full flex items-center space-x-3 px-4 py-3 text-white bg-red-500 hover:bg-red-600 rounded-xl transition-all duration-300 hover:shadow-lg">
                             <i class="bi bi-box-arrow-right"></i>

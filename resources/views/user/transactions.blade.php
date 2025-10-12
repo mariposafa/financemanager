@@ -3,14 +3,8 @@
 @section('title', 'My Transactions')
 
 @section('sidebar')
-    <nav class="sidebar-pastel-green d-flex flex-column align-items-start p-4 vh-100">
-        <a href="{{ route('user.dashboard') }}" class="nav-link mb-2 px-0 py-2 w-100 d-flex align-items-center rounded-3 {{ request()->routeIs('user.dashboard') ? 'active-link' : '' }}">
-            <i class="bi bi-speedometer2 me-2"></i> <span>Dashboard</span>
-        </a>
-        <a href="{{ route('user.transactions') }}" class="nav-link mb-2 px-0 py-2 w-100 d-flex align-items-center rounded-3 {{ request()->routeIs('user.transactions') ? 'active-link' : '' }}">
-            <i class="bi bi-receipt me-2"></i> <span>My Transactions</span>
-        </a>
-    </nav>
+    <a href="{{ route('user.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a href="{{ route('user.transactions') }}" class="active"><i class="bi bi-receipt"></i> My Transactions</a>
 @endsection
 
 @section('header', 'My Transactions')

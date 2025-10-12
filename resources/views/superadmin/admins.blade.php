@@ -91,12 +91,17 @@
                             <td class="py-4 px-4 text-soft-gray-800 font-medium">{{ $admin->name }}</td>
                             <td class="py-4 px-4 text-soft-gray-600">{{ $admin->email }}</td>
                             <td class="py-4 px-4">
-                                <div class="flex items-center">
-                                    <div class="w-2 h-2 rounded-full mr-2 {{ $admin->is_online ? 'bg-green-500' : 'bg-red-500' }}"></div>
-                                    <span class="text-sm {{ $admin->is_online ? 'text-green-600' : 'text-red-600' }}">
-                                        {{ $admin->is_online ? 'Online' : 'Offline' }}
-                                    </span>
-                                </div>
+                                @if($admin->is_online && $admin->last_activity && \Carbon\Carbon::parse($admin->last_activity)->gt(\Carbon\Carbon::now()->subHours(3)))
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full mr-2 bg-green-500"></div>
+                                        <span class="text-sm text-green-600">Online</span>
+                                    </div>
+                                @else
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full mr-2 bg-red-500"></div>
+                                        <span class="text-sm text-red-600">Offline</span>
+                                    </div>
+                                @endif
                             </td>
                             <td class="py-4 px-4 text-soft-gray-600">{{ $admin->activity_logs_count }}</td>
                             <td class="py-4 px-4 text-soft-gray-600">{{ $admin->last_activity ? $admin->last_activity->diffForHumans() : 'Never' }}</td>

@@ -13,8 +13,8 @@ Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('g
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/logout', function () {
-    return view('logout');
-})->middleware('auth');
+    return view('auth.logout'); // Corrected to auth.logout based on your file structure
+})->middleware('auth')->name('logout.confirm'); // It's good practice to name this route too
 
 // Role request routes
 Route::post('/request-role', [AuthController::class, 'requestRole'])->name('request.role');

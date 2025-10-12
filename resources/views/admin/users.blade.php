@@ -117,7 +117,7 @@
                                 </div>
                             </td>
                             <td class="border-0 py-3">
-                                @if($user->is_online)
+                                @if($user->is_online && $user->last_activity && \Carbon\Carbon::parse($user->last_activity)->gt(\Carbon\Carbon::now()->subHours(3)))
                                     <span class="badge bg-success bg-opacity-10 text-success d-flex align-items-center gap-1" style="width: fit-content;">
                                         <i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i>
                                         Online
