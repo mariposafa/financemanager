@@ -10,52 +10,101 @@
 @section('header', 'User Dashboard')
 
 @section('content')
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card text-white bg-success">
-                <div class="card-body">
-                    <h6 class="card-title">Total Income</h6>
-                    <h3>Rp {{ number_format($totalIncome, 0, ',', '.') }}</h3>
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+            <div class="glass-card rounded-3 p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="p-3 rounded-3" style="background: linear-gradient(135deg, #10b981, #059669);">
+                        <i class="bi bi-arrow-up-circle text-white fs-4"></i>
+                    </div>
+                    <div class="text-end">
+                        <h3 class="flex items-center gap-x-2 mb-0 font-bold text-gray-900 text-lg sm:text-xl lg:text-2xl">
+                            <span class="shrink-0">Rp</span>
+                            <span class="flex-1 min-w-0 truncate whitespace-nowrap overflow-hidden block">{{ number_format($totalIncome, 0, ',', '.') }}</span>
+                        </h3>
+                        <small class="text-muted">Total Income</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">
+                        <i class="bi bi-trending-up me-1"></i>
+                        Revenue
+                    </span>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-white bg-danger">
-                <div class="card-body">
-                    <h6 class="card-title">Total Expense</h6>
-                    <h3>Rp {{ number_format($totalExpense, 0, ',', '.') }}</h3>
+        <div class="col-lg-3 col-md-6">
+            <div class="glass-card rounded-3 p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="p-3 rounded-3" style="background: linear-gradient(135deg, #ef4444, #dc2626);">
+                        <i class="bi bi-arrow-down-circle text-white fs-4"></i>
+                    </div>
+                    <div class="text-end">
+                        <h3 class="flex items-center gap-x-2 mb-0 font-bold text-gray-900 text-lg sm:text-xl lg:text-2xl">
+                            <span class="shrink-0">Rp</span>
+                            <span class="flex-1 min-w-0 truncate whitespace-nowrap overflow-hidden block">{{ number_format($totalExpense, 0, ',', '.') }}</span>
+                        </h3>
+                        <small class="text-muted">Total Expense</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill">
+                        <i class="bi bi-trending-down me-1"></i>
+                        Spending
+                    </span>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-white bg-primary">
-                <div class="card-body">
-                    <h6 class="card-title">Balance</h6>
-                    <h3>Rp {{ number_format($balance, 0, ',', '.') }}</h3>
+        <div class="col-lg-3 col-md-6">
+            <div class="glass-card rounded-3 p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="p-3 rounded-3" style="background: linear-gradient(135deg, #3b82f6, #1e40af);">
+                        <i class="bi bi-wallet2 text-white fs-4"></i>
+                    </div>
+                    <div class="text-end">
+                        <h3 class="flex items-center gap-x-2 mb-0 font-bold text-gray-900 text-lg sm:text-xl lg:text-2xl">
+                            <span class="shrink-0">Rp</span>
+                            <span class="flex-1 min-w-0 truncate whitespace-nowrap overflow-hidden block">{{ number_format($balance, 0, ',', '.') }}</span>
+                        </h3>
+                        <small class="text-muted">Total Balance</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+                        <i class="bi bi-graph-up me-1"></i>
+                        Balance
+                    </span>
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card text-white bg-info">
-                <div class="card-body">
-                    <h6 class="card-title">Transactions</h6>
-                    <h3>{{ $transactionCount }}</h3>
+        <div class="col-lg-3 col-md-6">
+            <div class="glass-card rounded-3 p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="p-3 rounded-3" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                        <i class="bi bi-receipt text-white fs-4"></i>
+                    </div>
+                    <div class="text-end">
+                        <h3 class="fw-bold mb-0 text-dark">{{ $transactionCount }}</h3>
+                        <small class="text-muted">Transactions</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-purple bg-opacity-10 text-purple px-3 py-2 rounded-pill">
+                        <i class="bi bi-graph-up me-1"></i>
+                        Activity
+                    </span>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-header">
-            <h5>Quick Actions</h5>
-        </div>
-        <div class="card-body">
-            <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#addTransactionModal">
-                <i class="bi bi-plus-circle"></i> Add Transaction
-            </button>
-            <a href="{{ route('user.transactions') }}" class="btn btn-secondary">
-                <i class="bi bi-list"></i> View All Transactions
-            </a>
+    <div class="glass-card rounded-3 mt-4 mb-4 p-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between w-100 mb-3">
+            <div><h5 class="fw-bold mb-0 gradient-text">Quick Actions</h5></div>
+            <div>
+                <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#addTransactionModal"><i class="bi bi-plus-circle"></i> Add Transaction</button>
+                <a href="{{ route('user.transactions') }}" class="btn btn-outline-primary"><i class="bi bi-list"></i> View All Transactions</a>
+            </div>
         </div>
     </div>
 
@@ -103,23 +152,32 @@
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-header">
+    <div class="glass-card rounded-3 p-4 mt-4">
+        <div class="p-4 border-bottom border-light">
             <div class="d-flex flex-wrap align-items-center justify-content-between w-100">
-                <h5 class="mb-2 mb-md-0">My Income vs Expense</h5>
-                <div class="d-flex gap-2">
-                    <select id="periodSelect" class="form-select form-select-sm">
+                <div>
+                    <h5 class="fw-bold mb-1 gradient-text">Income vs Expense Analytics</h5>
+                    <p class="text-muted mb-0">Track your income and expense for different time periods.</p>
+                </div>
+                <div class="d-flex gap-3 mt-3 mt-md-0">
+                    <label class="form-label small text-muted mb-1">Time Period</label>
+                    <select id="periodSelect" class="form-select form-select-sm border-0 shadow-sm" style="min-width:200px;">
                         <option value="1m">1 Month</option>
                         <option value="3m">3 Months</option>
                         <option value="6m">6 Months</option>
-                        <option value="1y" selected>1 Year</option>
+                        <option value="1y">1 Year</option>
                         <option value="3y">3 Years</option>
+                        <option value="5y">5 Years</option>
+                        <option value="10y">10 Years</option>
+                        <option value="all">All Time</option>
                     </select>
                 </div>
             </div>
         </div>
-        <div class="card-body">
-            <canvas id="transactionChart" style="height: 400px;"></canvas>
+        <div class="p-4">
+            <div class="position-relative">
+                <canvas id="transactionChart" style="max-height: 400px;"></canvas>
+            </div>
         </div>
     </div>
 @endsection
@@ -133,27 +191,156 @@ const ctx = document.getElementById('transactionChart');
 function renderChart(labels, income, expense) {
     if (chartInstance) chartInstance.destroy();
     chartInstance = new Chart(ctx, {
-        type: 'bar',
+        type: 'line',
         data: {
             labels: labels,
             datasets: [{
                 label: 'Income',
                 data: income,
-                backgroundColor: 'rgba(40, 167, 69, 0.5)',
-                borderColor: 'rgba(40, 167, 69, 1)',
-                borderWidth: 1
+                backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                borderColor: 'rgba(34, 197, 94, 0.8)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: 'rgba(34, 197, 94, 1)',
+                pointBorderColor: 'rgba(255, 255, 255, 1)',
+                pointBorderWidth: 3,
+                pointRadius: 6,
+                pointHoverRadius: 8,
+                pointHoverBackgroundColor: 'rgba(34, 197, 94, 1)',
+                pointHoverBorderColor: 'rgba(255, 255, 255, 1)',
+                pointHoverBorderWidth: 4,
+                shadowOffsetX: 0,
+                shadowOffsetY: 4,
+                shadowBlur: 8,
+                shadowColor: 'rgba(34, 197, 94, 0.3)'
             }, {
                 label: 'Expense',
                 data: expense,
-                backgroundColor: 'rgba(220, 53, 69, 0.5)',
-                borderColor: 'rgba(220, 53, 69, 1)',
-                borderWidth: 1
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                borderColor: 'rgba(239, 68, 68, 0.8)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: 'rgba(239, 68, 68, 1)',
+                pointBorderColor: 'rgba(255, 255, 255, 1)',
+                pointBorderWidth: 3,
+                pointRadius: 6,
+                pointHoverRadius: 8,
+                pointHoverBackgroundColor: 'rgba(239, 68, 68, 1)',
+                pointHoverBorderColor: 'rgba(255, 255, 255, 1)',
+                pointHoverBorderWidth: 4,
+                shadowOffsetX: 0,
+                shadowOffsetY: 4,
+                shadowBlur: 8,
+                shadowColor: 'rgba(239, 68, 68, 0.3)'
             }]
         },
         options: {
             responsive: true,
-            scales: { y: { beginAtZero: true } },
-            plugins: { legend: { position: 'bottom' } }
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20,
+                        font: {
+                            family: 'Inter',
+                            size: 14,
+                            weight: '500'
+                        }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        title: function(items) {
+                            if (items.length > 0) {
+                                let label = items[0].label;
+                                if(label && label.length === 10) { // If YYYY-MM-DD format
+                                    return new Date(label).toLocaleDateString('en-GB', {year: 'numeric', month: 'long', day: 'numeric'});
+                                }
+                                return label || 'Date';
+                            }
+                            return 'Date';
+                        },
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed.y !== null) {
+                                label += 'Rp ' + context.parsed.y.toLocaleString('id-ID');
+                            }
+                            return label;
+                        }
+                    },
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    titleColor: '#1f2937',
+                    bodyColor: '#374151',
+                    borderColor: 'rgba(59, 130, 246, 0.2)',
+                    borderWidth: 1,
+                    cornerRadius: 12,
+                    displayColors: true,
+                    padding: 12,
+                    titleFont: {
+                        family: 'Inter',
+                        size: 14,
+                        weight: '600'
+                    },
+                    bodyFont: {
+                        family: 'Inter',
+                        size: 13
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        font: {
+                            family: 'Inter',
+                            size: 12
+                        },
+                        color: '#6b7280',
+                        callback: function(val, idx, ticks) {
+                            let label = labels[idx];
+                            if(label && label.length === 10) {
+                                return new Date(label).toLocaleDateString('en-GB', {year:'2-digit', month:'short', day:'numeric'});
+                            }
+                            return label;
+                        }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(59, 130, 246, 0.1)',
+                        drawBorder: false
+                    },
+                    ticks: {
+                        font: {
+                            family: 'Inter',
+                            size: 12
+                        },
+                        color: '#6b7280',
+                        callback: function(value) {
+                            return 'Rp ' + value.toLocaleString('id-ID');
+                        }
+                    }
+                }
+            },
+            elements: {
+                bar: {
+                    borderSkipped: false
+                }
+            }
         }
     });
 }
@@ -195,4 +382,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 100);
 });
 </script>
+
+<style>
+.glass-card h3 {
+    font-size: clamp(1.1rem, 5vw, 1.5rem);
+    word-break: break-word;
+    line-height: 1.2;
+}
+
+.glass-card .text-end {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.glass-card small {
+    display: block;
+    word-wrap: break-word;
+}
+
+@media (max-width: 768px) {
+    .glass-card h3 {
+        font-size: 1rem;
+    }
+}
+</style>
 @endsection

@@ -3,8 +3,14 @@
 @section('title', 'My Transactions')
 
 @section('sidebar')
-    <a href="{{ route('user.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
-    <a href="{{ route('user.transactions') }}" class="active"><i class="bi bi-receipt"></i> My Transactions</a>
+    <nav class="sidebar-pastel-green d-flex flex-column align-items-start p-4 vh-100">
+        <a href="{{ route('user.dashboard') }}" class="nav-link mb-2 px-0 py-2 w-100 d-flex align-items-center rounded-3 {{ request()->routeIs('user.dashboard') ? 'active-link' : '' }}">
+            <i class="bi bi-speedometer2 me-2"></i> <span>Dashboard</span>
+        </a>
+        <a href="{{ route('user.transactions') }}" class="nav-link mb-2 px-0 py-2 w-100 d-flex align-items-center rounded-3 {{ request()->routeIs('user.transactions') ? 'active-link' : '' }}">
+            <i class="bi bi-receipt me-2"></i> <span>My Transactions</span>
+        </a>
+    </nav>
 @endsection
 
 @section('header', 'My Transactions')
@@ -12,46 +18,55 @@
 @section('content')
     <div class="row mb-3">
         <div class="col-md-8">
-            <div class="card">
-                <div class="card-body">
-                    <form method="GET" class="row g-3">
-                        <div class="col-md-4">
-                            <label class="form-label">Filter by Type</label>
-                            <select name="type" class="form-select">
-                                <option value="">All Types</option>
-                                <option value="income" {{ request('type') == 'income' ? 'selected' : '' }}>Income</option>
-                                <option value="expense" {{ request('type') == 'expense' ? 'selected' : '' }}>Expense</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Sort By</label>
-                            <select name="sort_by" class="form-select">
-                                <option value="date" {{ request('sort_by') == 'date' ? 'selected' : '' }}>Date</option>
-                                <option value="amount" {{ request('sort_by') == 'amount' ? 'selected' : '' }}>Amount</option>
-                                <option value="category" {{ request('sort_by') == 'category' ? 'selected' : '' }}>Category</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4 d-flex align-items-end">
-                            <button type="submit" class="btn btn-primary me-2">Filter</button>
-                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#exportModal">
-                                <i class="bi bi-download"></i> Export
-                            </button>
-                        </div>
-                    </form>
+            <div class="glass-card rounded-3 p-4 mb-4 bg-white bg-opacity-90 border-0 shadow-sm">
+                <div class="d-flex flex-wrap align-items-center justify-content-between w-100 mb-3">
+                    <h5 class="fw-bold mb-0 gradient-text">Filter & Export</h5>
                 </div>
+                <form method="GET" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Filter by Type</label>
+                        <select name="type" class="form-select bg-success bg-opacity-10 border-0 shadow-sm rounded-pill">
+                            <option value="">All Types</option>
+                            <option value="income" {{ request('type') == 'income' ? 'selected' : '' }}>Income</option>
+                            <option value="expense" {{ request('type') == 'expense' ? 'selected' : '' }}>Expense</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Sort By</label>
+                        <select name="sort_by" class="form-select bg-success bg-opacity-10 border-0 shadow-sm rounded-pill">
+                            <option value="date" {{ request('sort_by') == 'date' ? 'selected' : '' }}>Date</option>
+                            <option value="amount" {{ request('sort_by') == 'amount' ? 'selected' : '' }}>Amount</option>
+                            <option value="category" {{ request('sort_by') == 'category' ? 'selected' : '' }}>Category</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-success rounded-pill w-100 shadow-sm">
+                            <i class="bi bi-funnel"></i> Filter
+                        </button>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="button" class="btn btn-outline-success rounded-pill w-100 shadow-sm" data-bs-toggle="modal" data-bs-target="#exportModal">
+                            <i class="bi bi-download"></i> Export
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
         <div class="col-md-4">
-            <button class="btn btn-primary w-100 h-100" data-bs-toggle="modal" data-bs-target="#addTransactionModal">
-                <i class="bi bi-plus-circle"></i> Add New Transaction
-            </button>
+            <div class="glass-card rounded-3 p-4 mb-4 bg-white bg-opacity-90 border-0 shadow-sm h-100">
+                <div class="d-flex flex-column align-items-center justify-content-center h-100">
+                    <button class="btn btn-primary rounded-pill w-100 shadow-sm py-3" data-bs-toggle="modal" data-bs-target="#addTransactionModal">
+                        <i class="bi bi-plus-circle me-2"></i> Add New Transaction
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="card">
+    <div class="glass-card rounded-3 bg-white bg-opacity-90 border-0 shadow-sm p-4">
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table">
+                <table class="table table-hover align-middle">
                     <thead>
                         <tr>
                             <th>Date</th>
@@ -67,7 +82,7 @@
                         <tr>
                             <td>{{ $trans->date->format('Y-m-d') }}</td>
                             <td>
-                                <span class="badge bg-{{ $trans->type == 'income' ? 'success' : 'danger' }}">
+                                <span class="badge px-3 py-2 rounded-pill {{ $trans->type == 'income' ? 'bg-success bg-opacity-25 text-success' : 'bg-danger bg-opacity-10 text-danger' }}">
                                     {{ ucfirst($trans->type) }}
                                 </span>
                             </td>
@@ -240,3 +255,25 @@ function editTransaction(id, date, type, category, amount, notes) {
 }
 </script>
 @endsection
+
+@push('styles')
+<style>
+body {
+    background: linear-gradient(135deg, #eafceb, #c9f4c5 60%, #bae7d7 100%);
+}
+
+.glass-card {
+    background: rgba(216, 247, 224, 0.70);
+    box-shadow: 0 6px 32px 0 rgba(39, 174, 96, 0.13);
+    border-radius: 24px;
+    border: 1px solid rgba(189, 231, 196, 0.11);
+    backdrop-filter: blur(3px);
+}
+
+@media (max-width: 768px) {
+    .glass-card h3 {
+        font-size: 1rem;
+    }
+}
+</style>
+@endpush

@@ -9,27 +9,49 @@ const ctx = document.getElementById('transactionChart');
 function renderChart(labels, income, expense) {
     if (chartInstance) chartInstance.destroy();
     chartInstance = new Chart(ctx, {
-        type: 'bar',
+        type: 'line',
         data: {
             labels: labels,
             datasets: [{
                 label: 'Income',
                 data: income,
-                backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                borderColor: 'rgba(59, 130, 246, 0.8)',
-                borderWidth: 2,
-                borderRadius: 8,
-                borderSkipped: false,
-                tension: 0.4
+                backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                borderColor: 'rgba(34, 197, 94, 0.8)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: 'rgba(34, 197, 94, 1)',
+                pointBorderColor: 'rgba(255, 255, 255, 1)',
+                pointBorderWidth: 3,
+                pointRadius: 6,
+                pointHoverRadius: 8,
+                pointHoverBackgroundColor: 'rgba(34, 197, 94, 1)',
+                pointHoverBorderColor: 'rgba(255, 255, 255, 1)',
+                pointHoverBorderWidth: 4,
+                shadowOffsetX: 0,
+                shadowOffsetY: 4,
+                shadowBlur: 8,
+                shadowColor: 'rgba(34, 197, 94, 0.3)'
             }, {
                 label: 'Expense',
                 data: expense,
                 backgroundColor: 'rgba(239, 68, 68, 0.1)',
                 borderColor: 'rgba(239, 68, 68, 0.8)',
-                borderWidth: 2,
-                borderRadius: 8,
-                borderSkipped: false,
-                tension: 0.4
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: 'rgba(239, 68, 68, 1)',
+                pointBorderColor: 'rgba(255, 255, 255, 1)',
+                pointBorderWidth: 3,
+                pointRadius: 6,
+                pointHoverRadius: 8,
+                pointHoverBackgroundColor: 'rgba(239, 68, 68, 1)',
+                pointHoverBorderColor: 'rgba(255, 255, 255, 1)',
+                pointHoverBorderWidth: 4,
+                shadowOffsetX: 0,
+                shadowOffsetY: 4,
+                shadowBlur: 8,
+                shadowColor: 'rgba(239, 68, 68, 0.3)'
             }]
         },
         options: {
@@ -53,6 +75,28 @@ function renderChart(labels, income, expense) {
                     }
                 },
                 tooltip: {
+                    callbacks: {
+                        title: function(items) {
+                            if (items.length > 0) {
+                                let label = items[0].label;
+                                if(label && label.length === 10) { // If YYYY-MM-DD format
+                                    return new Date(label).toLocaleDateString('en-GB', {year: 'numeric', month: 'long', day: 'numeric'});
+                                }
+                                return label || 'Date';
+                            }
+                            return 'Date';
+                        },
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed.y !== null) {
+                                label += 'Rp ' + context.parsed.y.toLocaleString('id-ID');
+                            }
+                            return label;
+                        }
+                    },
                     backgroundColor: 'rgba(255, 255, 255, 0.95)',
                     titleColor: '#1f2937',
                     bodyColor: '#374151',
@@ -82,7 +126,14 @@ function renderChart(labels, income, expense) {
                             family: 'Inter',
                             size: 12
                         },
-                        color: '#6b7280'
+                        color: '#6b7280',
+                        callback: function(val, idx, ticks) {
+                            let label = labels[idx];
+                            if(label && label.length === 10) {
+                                return new Date(label).toLocaleDateString('en-GB', {year:'2-digit', month:'short', day:'numeric'});
+                            }
+                            return label;
+                        }
                     }
                 },
                 y: {
@@ -194,7 +245,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         <i class="bi bi-arrow-up-circle text-white fs-4"></i>
                     </div>
                     <div class="text-end">
-                        <h3 class="fw-bold mb-0 text-dark">Rp {{ number_format($totalIncome, 0, ',', '.') }}</h3>
+                        <h3 class="flex items-center gap-x-2 mb-0 font-bold text-gray-900 text-lg sm:text-xl lg:text-2xl">
+                            <span class="shrink-0">Rp</span>
+                            <span class="flex-1 min-w-0 truncate whitespace-nowrap overflow-hidden block">{{ number_format($totalIncome, 0, ',', '.') }}</span>
+                        </h3>
                         <small class="text-muted">Total Income</small>
                     </div>
                 </div>
@@ -213,7 +267,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         <i class="bi bi-arrow-down-circle text-white fs-4"></i>
                     </div>
                     <div class="text-end">
-                        <h3 class="fw-bold mb-0 text-dark">Rp {{ number_format($totalExpense, 0, ',', '.') }}</h3>
+                        <h3 class="flex items-center gap-x-2 mb-0 font-bold text-gray-900 text-lg sm:text-xl lg:text-2xl">
+                            <span class="shrink-0">Rp</span>
+                            <span class="flex-1 min-w-0 truncate whitespace-nowrap overflow-hidden block">{{ number_format($totalExpense, 0, ',', '.') }}</span>
+                        </h3>
                         <small class="text-muted">Total Expense</small>
                     </div>
                 </div>
@@ -269,8 +326,11 @@ document.addEventListener('DOMContentLoaded', () => {
                             <option value="1m">1 Month</option>
                             <option value="3m">3 Months</option>
                             <option value="6m">6 Months</option>
-                            <option value="1y" selected>1 Year</option>
+                            <option value="1y">1 Year</option>
                             <option value="3y">3 Years</option>
+                            <option value="5y">5 Years</option>
+                            <option value="10y">10 Years</option>
+                            <option value="all">All Time</option>
                         </select>
                     </div>
                 </div>

@@ -147,7 +147,7 @@ class UserController extends Controller
     public function analytics(Request $request)
     {
         $validated = $request->validate([
-            'period' => 'required|in:1m,3m,6m,1y,3y',
+            'period' => 'required|in:1m,3m,6m,1y,3y,5y,10y,all',
         ]);
 
         $now = Carbon::now();
@@ -167,14 +167,26 @@ class UserController extends Controller
             case '3y':
                 $start = $now->copy()->subYears(3)->startOfDay();
                 break;
+            case '5y':
+                $start = $now->copy()->subYears(5)->startOfDay();
+                break;
+            case '10y':
+                $start = $now->copy()->subYears(10)->startOfDay();
+                break;
+            case 'all':
+                $start = null;
+                break;
             default:
                 $start = $now->copy()->subYear()->startOfDay();
         }
 
-        $data = Auth::user()->transactions()
-            ->whereBetween('date', [$start, $now])
+        $query = Auth::user()->transactions();
+        if ($start) {
+            $query->whereBetween('date', [$start, $now]);
+        }
+        $data = $query
             ->select(
-                DB::raw('DATE_FORMAT(date, "%Y-%m") as bucket'),
+                DB::raw('DATE(date) as bucket'),
                 DB::raw('SUM(CASE WHEN type = "income" THEN amount ELSE 0 END) as income'),
                 DB::raw('SUM(CASE WHEN type = "expense" THEN amount ELSE 0 END) as expense')
             )
