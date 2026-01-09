@@ -65,18 +65,31 @@ class AuthController extends Controller
             'email' => 'required|email',
         ]);
 
-        $requestedById = Auth::id();
-        if ($requestedById && !User::where('id', $requestedById)->exists()) {
-            $requestedById = null;
+        // 🔍 1. Cek apakah email sudah punya role aktif
+        $existingUser = User::where('email', $request->email)->first();
+        if ($existingUser && in_array($existingUser->role, ['admin', 'user', 'superadmin'])) {
+            return back()->with('error', 'Email ini sudah memiliki peran aktif dan tidak dapat mengajukan permintaan lagi.');
         }
 
+        // 🔍 2. Cek apakah email sudah mengirim request dan belum diproses
+        $existingRequest = RoleRequest::where('email', $request->email)
+            ->where('status', 'pending')
+            ->first();
+
+        if ($existingRequest) {
+            return back()->with('error', 'Email ini sudah mengirim permintaan akses dan masih menunggu persetujuan.');
+        }
+
+        // 🔐 3. Simpan request baru
+        $requestedById = Auth::id();
         RoleRequest::create([
             'email' => $request->email,
             'requested_role' => $request->requested_role,
             'requested_by' => $requestedById,
+            'status' => 'pending',
         ]);
 
-        return back()->with('success', 'Role request submitted successfully');
+        return back()->with('success', 'Permintaan akses berhasil dikirim. Silakan tunggu persetujuan admin.');
     }
 
     public function logout(Request $request)

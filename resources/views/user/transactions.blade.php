@@ -3,11 +3,16 @@
 @section('title', 'My Transactions')
 
 @section('sidebar')
-    <a href="{{ route('user.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
-    <a href="{{ route('user.transactions') }}" class="active"><i class="bi bi-receipt"></i> My Transactions</a>
+     <a href="{{ route('user.dashboard') }}" class="{{ request()->routeIs('user.dashboard') ? 'active' : '' }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a href="{{ route('user.transactions') }}" class="{{ request()->routeIs('user.transactions') ? 'active' : '' }}"><i class="bi bi-receipt"></i> My Transactions</a>
+    <a href="{{ route('user.reports') }}" class="{{ request()->routeIs('user.reports') ? 'active' : '' }}"><i class="bi bi-bar-chart"></i> Reports</a>
+    <a href="{{ route('user.budgeting') }}"><i class="bi bi-piggy-bank"></i> Budgeting & Planning</a>
+    <a href="{{ route('user.savings') }}"><i class="bi bi-coin"></i> Savings Goals</a>
+    <a href="{{ route('user.news') }}" class="{{ request()->routeIs('user.news') ? 'active' : '' }}"><i class="bi bi-newspaper"></i> News & Information</a>
 @endsection
 
 @section('header', 'My Transactions')
+@section('subheader', "Track every income and expense, stay in control of where your money goes.")
 
 @section('content')
     <div class="row mb-3">
@@ -80,11 +85,12 @@
                                     {{ ucfirst($trans->type) }}
                                 </span>
                             </td>
-                            <td>{{ $trans->category }}</td>
+                            <td>{{ $trans->category->name ?? '-' }}</td>
                             <td>Rp {{ number_format($trans->amount, 0, ',', '.') }}</td>
                             <td>{{ $trans->notes }}</td>
                             <td>
-                                <button class="btn btn-sm btn-warning" onclick="editTransaction({{ $trans->id }}, '{{ $trans->date->format('Y-m-d') }}', '{{ $trans->type }}', '{{ $trans->category }}', {{ $trans->amount }}, '{{ $trans->notes }}')">
+                                <button class="btn btn-sm btn-warning"
+                                    onclick="editTransaction({{ $trans->id }}, '{{ $trans->date->format('Y-m-d') }}', '{{ $trans->type }}', {{ $trans->category_id ?? 'null' }}, {{ $trans->amount }}, '{{ $trans->notes }}')">
                                     <i class="bi bi-pencil"></i>
                                 </button>
                                 <form action="{{ route('user.transactions.delete', $trans) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure?')">
@@ -132,7 +138,15 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Category</label>
-                            <input type="text" name="category" class="form-control" required>
+                            <select id="add_category_id" name="category_id" class="form-select" required>
+                                <option value="">Select category</option>
+                                @foreach($incomeCategories as $cat)
+                                    <option value="{{ $cat->id }}" data-type="income">{{ $cat->name }}</option>
+                                @endforeach
+                                @foreach($expenseCategories as $cat)
+                                    <option value="{{ $cat->id }}" data-type="expense">{{ $cat->name }}</option>
+                                @endforeach
+                            </select>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Amount (Rp)</label>
@@ -177,7 +191,15 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Category</label>
-                            <input type="text" id="edit_category" name="category" class="form-control" required>
+                            <select name="category_id" id="categorySelect" class="form-select" required>
+                                <option value="">Select a category</option>
+                                @foreach($incomeCategories as $cat)
+                                    <option value="{{ $cat->id }}" data-type="income">{{ $cat->name }}</option>
+                                @endforeach
+                                @foreach($expenseCategories as $cat)
+                                    <option value="{{ $cat->id }}" data-type="expense">{{ $cat->name }}</option>
+                                @endforeach
+                            </select>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Amount (Rp)</label>
@@ -238,17 +260,65 @@
 
 @section('scripts')
 <script>
-function editTransaction(id, date, type, category, amount, notes) {
-    document.getElementById('editForm').action = `/user/transactions/${id}`;
-    document.getElementById('edit_date').value = date;
-    document.getElementById('edit_type').value = type;
-    document.getElementById('edit_category').value = category;
-    document.getElementById('edit_amount').value = amount;
-    document.getElementById('edit_notes').value = notes;
-    new bootstrap.Modal(document.getElementById('editTransactionModal')).show();
-}
+document.addEventListener('DOMContentLoaded', function() {
+    // ----- ADD MODAL -----
+    const addTypeSelect = document.querySelector('#addTransactionModal select[name="type"]');
+    const addCategorySelect = document.querySelector('#addTransactionModal select[name="category_id"]');
+
+    function filterAddCategories() {
+        const selectedType = addTypeSelect.value;
+        for (const option of addCategorySelect.options) {
+            if (!option.value) continue;
+            option.style.display = (option.dataset.type === selectedType) ? 'block' : 'none';
+        }
+        addCategorySelect.value = '';
+    }
+
+    addTypeSelect.addEventListener('change', filterAddCategories);
+    filterAddCategories();
+
+    // ----- EDIT MODAL -----
+    window.editTransaction = function(id, date, type, categoryId, amount, notes) {
+        const form = document.getElementById('editForm');
+        form.action = `/user/transactions/${id}`;
+
+        const typeSelect = document.getElementById('edit_type');
+        const categorySelect = document.getElementById('categorySelect');
+
+        document.getElementById('edit_date').value = date;
+        document.getElementById('edit_amount').value = amount;
+        document.getElementById('edit_notes').value = notes;
+
+        // Set type first
+        typeSelect.value = type;
+
+        // Filter category options by type
+        for (const option of categorySelect.options) {
+            if (!option.value) continue;
+            option.style.display = (option.dataset.type === type) ? 'block' : 'none';
+        }
+
+        // Select the correct category
+        categorySelect.value = categoryId || '';
+
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('editTransactionModal'));
+        modal.show();
+
+        // When user changes type, refilter categories dynamically
+        typeSelect.addEventListener('change', function() {
+            const newType = this.value;
+            for (const option of categorySelect.options) {
+                if (!option.value) continue;
+                option.style.display = (option.dataset.type === newType) ? 'block' : 'none';
+            }
+            categorySelect.value = '';
+        });
+    };
+});
 </script>
 @endsection
+
 
 @push('styles')
 <style>

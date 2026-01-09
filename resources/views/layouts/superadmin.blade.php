@@ -4,152 +4,142 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'SuperAdmin Dashboard')</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'pastel-orange': {
-                            50: '#fef7ed',
-                            100: '#fdedd3',
-                            200: '#fbd7a5',
-                            300: '#f8b86d',
-                            400: '#f59432',
-                            500: '#f27c0a',
-                            600: '#e35f00',
-                            700: '#bc4a06',
-                            800: '#963a0c',
-                            900: '#7a300d',
-                        },
-                        'soft-gray': {
-                            50: '#f8fafc',
-                            100: '#f1f5f9',
-                            200: '#e2e8f0',
-                            300: '#cbd5e1',
-                            400: '#94a3b8',
-                            500: '#64748b',
-                            600: '#475569',
-                            700: '#334155',
-                            800: '#1e293b',
-                            900: '#0f172a',
-                        }
-                    },
-                    fontFamily: {
-                        'futura': ['Inter', 'system-ui', 'sans-serif'],
-                    },
-                    animation: {
-                        'fade-in': 'fadeIn 0.5s ease-in-out',
-                        'slide-up': 'slideUp 0.3s ease-out',
-                        'glow': 'glow 2s ease-in-out infinite alternate',
-                    },
-                    keyframes: {
-                        fadeIn: {
-                            '0%': { opacity: '0', transform: 'translateY(10px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        },
-                        slideUp: {
-                            '0%': { opacity: '0', transform: 'translateY(20px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        },
-                        glow: {
-                            '0%': { boxShadow: '0 0 5px rgba(242, 124, 10, 0.3)' },
-                            '100%': { boxShadow: '0 0 20px rgba(242, 124, 10, 0.6)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="icon" href="{{ asset('favicon.ico?v=2') }}" type="image/x-icon">
+
     <style>
+        body {
+            background: radial-gradient(circle at top left, #1e1b4b, #111827);
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: 250px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            background: rgba(17, 24, 39, 0.9);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255,255,255,0.08);
+            padding: 2rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h3 {
+            color: #a78bfa;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .content {
+            margin-left: 270px;
+            padding: 2.5rem;
+            transition: margin 0.3s ease;
+        }
+
         .glass-effect {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
         }
-        .gradient-bg {
-            background: linear-gradient(135deg, #fef7ed 0%, #fdedd3 50%, #fbd7a5 100%);
-        }
-        .sidebar-gradient {
-            background: linear-gradient(180deg, #7a300d 0%, #963a0c 50%, #bc4a06 100%);
-        }
-        .card-hover {
-            transition: all 0.3s ease;
-        }
+
         .card-hover:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(242, 124, 10, 0.15);
+            transform: translateY(-3px);
+            transition: 0.3s;
+            box-shadow: 0 8px 25px rgba(99,102,241,0.3);
         }
-        .status-online { color: #10b981; }
-        .status-offline { color: #ef4444; }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #6366f1, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        /* === PERBAIKI TEKS BUTTON YANG TIDAK TERLIHAT === */
+
+/* Pastikan semua teks tombol terlihat putih solid */
+button, 
+button span, 
+.btn, 
+.btn span {
+    color: #ffffff !important;
+    font-weight: 600;
+    text-shadow: 0 0 4px rgba(255,255,255,0.25);
+}
+
+/* Efek hover glowing ungu */
+button.bg-gradient-purple:hover,
+button.bg-purple-500:hover,
+button.bg-purple-600:hover {
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+    transform: translateY(-1px);
+    transition: all 0.25s ease-in-out;
+}
+
+/* Kalau teks di tombol pakai <span> dari Tailwind, pastikan tetap kelihatan */
+button span {
+    background: none !important;
+    -webkit-text-fill-color: #fff !important;
+}
+
+/* === FIX TEKS DI MODAL PUTIH BIAR KELIATAN === */
+.modal-content {
+    background: #ffffff !important; /* biar modal tetap putih bersih */
+    color: #1e1e2f !important; /* teks jadi abu tua, kontras */
+}
+
+/* Judul modal */
+.modal-title,
+.modal-header h5 {
+    color: #1f1f3b !important;
+    font-weight: 700;
+}
+
+/* Label input di dalam modal */
+.modal-body label {
+    color: #4b5563 !important; /* abu tua */
+    font-weight: 600;
+}
+
+/* Tombol Cancel biar kelihatan */
+.modal-footer button[type="button"] {
+    color: #6b7280 !important;
+    font-weight: 600;
+}
+
+.modal-footer button[type="button"]:hover {
+    color: #374151 !important;
+}
+
     </style>
+    
+    @yield('styles')
 </head>
-<body class="gradient-bg min-h-screen font-futura">
-    <div class="flex h-screen">
-        <!-- Sidebar -->
-        <nav class="sidebar-gradient w-64 shadow-2xl">
-            <div class="p-6">
-                <div class="flex items-center space-x-3 mb-8">
-                    <div class="w-10 h-10 bg-pastel-orange-200 rounded-xl flex items-center justify-center">
-                        <i class="bi bi-shield-check text-pastel-orange-800 text-xl"></i>
-                    </div>
-                    <h1 class="text-white text-xl font-bold">SuperAdmin</h1>
-                </div>
-                
-                <nav class="space-y-2">
-                    @yield('sidebar')
-                </nav>
-                
-                <div class="mt-8 pt-6 border-t border-pastel-orange-300">
-                    <form action="{{ route('logout.confirm') }}">
-                        @csrf
-                        <button type="submit" class="w-full flex items-center space-x-3 px-4 py-3 text-white bg-red-500 hover:bg-red-600 rounded-xl transition-all duration-300 hover:shadow-lg">
-                            <i class="bi bi-box-arrow-right"></i>
-                            <span>Logout</span>
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </nav>
-
-        <!-- Main Content -->
-        <main class="flex-1 overflow-y-auto">
-            <div class="p-8">
-                <!-- Header -->
-                <div class="mb-8">
-                    <h1 class="text-3xl font-bold text-soft-gray-800 mb-2">@yield('header')</h1>
-                    <div class="w-20 h-1 bg-gradient-to-r from-pastel-orange-400 to-pastel-orange-600 rounded-full"></div>
-                </div>
-
-                <!-- Alerts -->
-                @if(session('success'))
-                    <div class="mb-6 p-4 bg-green-100 border border-green-300 text-green-700 rounded-xl animate-fade-in">
-                        <div class="flex items-center">
-                            <i class="bi bi-check-circle-fill mr-2"></i>
-                            {{ session('success') }}
-                        </div>
-                    </div>
-                @endif
-
-                @if(session('error'))
-                    <div class="mb-6 p-4 bg-red-100 border border-red-300 text-red-700 rounded-xl animate-fade-in">
-                        <div class="flex items-center">
-                            <i class="bi bi-exclamation-triangle-fill mr-2"></i>
-                            {{ session('error') }}
-                        </div>
-                    </div>
-                @endif
-
-                <!-- Content -->
-                <div class="animate-fade-in">
-                    @yield('content')
-                </div>
-            </div>
-        </main>
+<body>
+    <div class="sidebar">
+        <div class="flex items-center justify-center mb-8 gap-2">
+            <i class="bi bi-shield-lock-fill text-purple-400" style="font-size: 1.8rem; transform: translateY(2px);"></i>
+            <h3 class="text-[1.6rem] font-bold text-purple-400 m-0 leading-tight">SuperAdmin</h3>
+        </div>
+        @yield('sidebar')
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="content">
+        <h4 class="gradient-text mb-6">@yield('header')</h4>
+        @yield('content')
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     @yield('scripts')
 </body>
 </html>

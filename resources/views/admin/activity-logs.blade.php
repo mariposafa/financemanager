@@ -5,10 +5,12 @@
 @section('sidebar')
     <a href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
     <a href="{{ route('admin.users') }}"><i class="bi bi-people"></i> Manage Users</a>
-    <a href="{{ route('admin.transactions') }}"><i class="bi bi-receipt"></i> All Transactions</a>
-    <a href="{{ route('admin.activity.logs') }}" class="active"><i class="bi bi-clock-history"></i> Activity Logs</a>
+    <a href="{{ route('admin.transactions') }}"><i class="bi bi-receipt"></i> Manage All Transactions</a>
+    <a href="{{ route('admin.categories') }}"><i class="bi bi-tags"></i> Manage Categories</a>
+    <a href="{{ route('admin.activity.logs') }}" class="{{ request()->routeIs('admin.activity.logs') ? 'active' : '' }}"><i class="bi bi-clock-history"></i> Activity Logs</a>
+    <a href="{{ route('admin.financial.report') }}"><i class="bi bi-trophy"></i> Manage Financial Report</a>
+    <a href="{{ route('admin.news.index') }}"><i class="bi bi-newspaper"></i> Manage News</a>
 @endsection
-
 @section('header', 'User Activity Logs')
 
 @section('content')

@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->date('date');
             $table->enum('type', ['income', 'expense']);
-            $table->string('category');
+            $table->foreignId('category_id')->constrained('categories')->onDelete('cascade');
             $table->decimal('amount', 15, 2);
             $table->text('notes')->nullable();
             $table->timestamps();

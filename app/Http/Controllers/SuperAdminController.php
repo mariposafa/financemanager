@@ -25,6 +25,24 @@ class SuperAdminController extends Controller
         return view('superadmin.dashboard', compact('adminCount', 'userCount', 'pendingRequests', 'users'));
     }
 
+    public function addAdmin(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+        ]);
+
+        User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'role' => 'admin',
+            'password' => '', // ✅ explicitly insert empty string
+            'status' => 'approved',
+        ]);
+
+        return back()->with('success', 'New admin added successfully!');
+    }
+
     public function admins()
     {
         $admins = User::where('role', 'admin')->withCount('activityLogs')->get();
@@ -169,5 +187,43 @@ class SuperAdminController extends Controller
         })->with('user')->latest()->paginate(50);
 
         return view('superadmin.activity-logs', compact('logs'));
+    }
+        // 📊 Admin: Kelola Laporan Keuangan (CRUD)
+    public function financialReport()
+    {
+    // Ambil top 5 berdasarkan data transaksi semua user
+        $incomes = DB::table('transactions')
+        ->join('users', 'transactions.user_id', '=', 'users.id')
+        ->select('users.name', DB::raw('SUM(CASE WHEN transactions.type = "income" THEN amount ELSE 0 END) as total_income'))
+        ->groupBy('users.id', 'users.name')
+        ->orderByDesc('total_income')
+        ->get();
+
+        $expenses = DB::table('transactions')
+        ->join('users', 'transactions.user_id', '=', 'users.id')
+        ->select('users.name', DB::raw('SUM(CASE WHEN transactions.type = "expense" THEN amount ELSE 0 END) as total_expense'))
+        ->groupBy('users.id', 'users.name')
+        ->orderByDesc('total_expense')
+        ->get();
+
+        $savings = DB::table('transactions')
+        ->join('users', 'transactions.user_id', '=', 'users.id')
+        ->select(
+            'users.name',
+            DB::raw('SUM(CASE WHEN transactions.type = "income" THEN amount ELSE 0 END) -
+                     SUM(CASE WHEN transactions.type = "expense" THEN amount ELSE 0 END) AS savings')
+        )
+        ->groupBy('users.id', 'users.name')
+        ->orderByDesc('savings')
+        ->get();
+
+    return view('admin.financial-report', compact('incomes', 'expenses', 'savings'));
+    }
+
+// ➕ Admin dapat hapus atau reset transaksi (opsional)
+    public function resetFinancialData()
+    {
+    DB::table('transactions')->truncate();
+    return back()->with('success', 'Semua data keuangan berhasil direset.');
     }
 }
